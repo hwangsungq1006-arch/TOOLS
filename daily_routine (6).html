@@ -1,0 +1,381 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#E4E7E1">
+<title>데일리 루틴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+<style>
+  :root{
+    --zinc:#E4E7E1;
+    --card:#F7F8F5;
+    --ink:#16202B;
+    --ink2:#5A6872;
+    --ink3:#94A09B;
+    --rule:#C6CDC6;
+    --moss:#3F6B52;
+    --moss-soft:#D5E0D7;
+    --stamp:#A83E27;
+    --pad:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--zinc);color:var(--ink);
+    font-family:'Pretendard',-apple-system,'Malgun Gothic',sans-serif;
+    font-size:15px;line-height:1.6;
+    padding:16px 12px calc(48px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:560px;margin:0 auto}
+
+  /* ── 날짜 표제 ── */
+  .head{background:var(--card);border:1.5px solid var(--ink);padding:var(--pad)}
+  .nav{display:flex;align-items:center;gap:6px}
+  .nav button{
+    font:inherit;border:1.5px solid var(--ink);background:transparent;color:var(--ink);
+    cursor:pointer;padding:5px 10px;font-size:12.5px;font-weight:600;line-height:1;
+  }
+  .nav button:hover{background:var(--ink);color:var(--card)}
+  .nav button:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+  .nav .arrow{font-family:'Roboto Mono',monospace;padding:5px 11px}
+  .nav .sp{flex:1}
+  .nav button.on{background:var(--moss);border-color:var(--moss);color:var(--card)}
+
+  .date{
+    font-family:'Roboto Mono',monospace;font-size:12px;letter-spacing:.14em;
+    color:var(--ink2);margin-top:15px;
+  }
+  .date b{color:var(--moss)}
+  h1{
+    font-family:'Gothic A1',sans-serif;font-weight:900;font-size:27px;
+    letter-spacing:-.03em;margin:3px 0 0;line-height:1.1;
+  }
+
+  .prog{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .bar{flex:1;height:9px;background:var(--moss-soft);position:relative;overflow:hidden}
+  .bar i{
+    position:absolute;inset:0 auto 0 0;background:var(--moss);width:0;
+    transition:width .35s cubic-bezier(.4,0,.2,1);
+  }
+  .cnt{
+    font-family:'Roboto Mono',monospace;font-size:13px;font-weight:700;
+    white-space:nowrap;letter-spacing:.03em;
+  }
+  .cnt.full{color:var(--moss)}
+
+  /* ── 14일 기록 스트립 ── */
+  .strip{
+    background:var(--card);border:1.5px solid var(--ink);border-top:0;
+    padding:12px 10px 8px;display:flex;gap:3px;align-items:flex-end;
+  }
+  .day{
+    flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;gap:4px;padding-bottom:2px;
+  }
+  .col{width:100%;height:32px;display:flex;align-items:flex-end;background:#EAEDE8}
+  .col i{width:100%;background:var(--moss);height:0;transition:height .3s}
+  .day.sel .col{outline:1.5px solid var(--ink);outline-offset:1px}
+  .day.today .num{color:var(--moss);font-weight:700}
+  .num{font-family:'Roboto Mono',monospace;font-size:9px;color:var(--ink3);line-height:1}
+
+  /* ── 섹션 ── */
+  section{background:var(--card);border:1.5px solid var(--ink);border-top:0}
+  .s-head{
+    display:flex;align-items:center;gap:9px;padding:11px var(--pad);
+    border-bottom:1.5px solid var(--ink);background:#EFF1ED;
+  }
+  .s-code{
+    font-family:'Roboto Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.06em;
+    color:var(--card);background:var(--ink2);padding:3px 6px;white-space:nowrap;
+  }
+  section.now .s-code{background:var(--moss)}
+  .s-name{font-family:'Gothic A1',sans-serif;font-weight:700;font-size:15px;letter-spacing:-.015em}
+  .s-cnt{margin-left:auto;font-family:'Roboto Mono',monospace;font-size:11px;color:var(--ink3)}
+  .s-cnt.full{color:var(--moss);font-weight:700}
+
+  .item{border-bottom:1px solid var(--rule)}
+  .item:last-child{border-bottom:0}
+  .row{display:flex;gap:11px;align-items:center;padding:12px var(--pad);cursor:pointer}
+  .row:hover{background:#EFF1ED}
+  .box{
+    flex:0 0 19px;width:19px;height:19px;border:1.5px solid var(--ink2);position:relative;
+  }
+  .box svg{position:absolute;inset:-1.5px;opacity:0;transform:scale(.5);transition:.16s}
+  .item.on .box{background:var(--moss);border-color:var(--moss)}
+  .item.on .box svg{opacity:1;transform:scale(1)}
+  .txt{flex:1;min-width:0;font-size:14.5px}
+  .item.on .txt{color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1px}
+  .empty{padding:14px var(--pad);color:var(--ink3);font-size:13px}
+
+  /* ── 편집 모드 ── */
+  .erow{display:flex;gap:8px;align-items:center;padding:9px var(--pad)}
+  .erow input{
+    flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);
+    background:#EFF1ED;border:1px solid var(--rule);border-left:3px solid var(--moss);
+    padding:7px 9px;
+  }
+  .erow input:focus{outline:none;border-color:var(--moss)}
+  .icon{
+    flex:0 0 auto;border:1.5px solid var(--rule);background:transparent;cursor:pointer;
+    width:30px;height:30px;font-family:'Roboto Mono',monospace;font-size:13px;
+    color:var(--ink2);line-height:1;padding:0;
+  }
+  .icon:hover{border-color:var(--ink);color:var(--ink)}
+  .icon.del:hover{border-color:var(--stamp);color:var(--stamp)}
+  .add{
+    width:100%;text-align:left;font:inherit;font-size:13px;font-weight:600;
+    background:transparent;border:0;border-top:1px dashed var(--rule);
+    color:var(--moss);padding:11px var(--pad);cursor:pointer;
+  }
+  .add:hover{background:#EFF1ED}
+
+  .foot{
+    font-family:'Roboto Mono',monospace;font-size:10px;color:var(--ink3);
+    text-align:center;letter-spacing:.05em;margin-top:20px;line-height:1.9;
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="head">
+    <div class="nav">
+      <button class="arrow" id="prev" aria-label="이전 날">&lt;</button>
+      <button id="today">오늘</button>
+      <button class="arrow" id="next" aria-label="다음 날">&gt;</button>
+      <span class="sp"></span>
+      <button id="edit">항목 편집</button>
+    </div>
+    <div class="date" id="dstr"></div>
+    <h1 id="dtitle">데일리 루틴</h1>
+    <div class="prog">
+      <span class="bar"><i id="pbar"></i></span>
+      <span class="cnt" id="pcnt">0 / 0</span>
+    </div>
+  </div>
+
+  <div class="strip" id="strip"></div>
+  <div id="list"></div>
+
+  <div class="foot">
+    기록은 이 기기에 날짜별로 저장됩니다<br>
+    지난 날짜도 체크·수정할 수 있습니다
+  </div>
+</div>
+
+<script>
+const KEY = 'daily-routine-v1';
+
+const SECS = [
+  { id:'am', code:'06-09', name:'아침' },
+  { id:'fn', code:'09-12', name:'오전' },
+  { id:'an', code:'12-18', name:'오후' },
+  { id:'pm', code:'18-23', name:'저녁' }
+];
+
+const SEED = [
+  ['am','기상 후 스트레칭'],
+  ['am','오늘 일정 확인'],
+  ['am','영어 회화 20분'],
+  ['fn','현장 · 도면 검토'],
+  ['fn','메일 확인 및 회신'],
+  ['an','진행 현황 정리'],
+  ['an','내일 작업 준비'],
+  ['pm','중국어 단어 30개'],
+  ['pm','SolidWorks 연습'],
+  ['pm','내일 우선순위 3가지 메모']
+];
+
+let state = { items:[], log:{} };
+let view = todayKey();
+let editing = false;
+
+function todayKey(d){
+  const t = d || new Date();
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+}
+function fromKey(k){ const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); }
+function shift(k,n){ const d=fromKey(k); d.setDate(d.getDate()+n); return todayKey(d); }
+function uid(){ return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ── 저장 ── */
+let timer;
+function save(){
+  clearTimeout(timer);
+  timer = setTimeout(async ()=>{
+    const json = JSON.stringify(state);
+    try{ localStorage.setItem(KEY, json); }catch(e){}
+    try{ if(window.storage) await window.storage.set(KEY, json); }catch(e){}
+  }, 250);
+}
+function apply(p){
+  if(!p || !Array.isArray(p.items)) return false;
+  state = { items:p.items, log:p.log||{} };
+  return true;
+}
+async function load(){
+  try{
+    if(window.storage){
+      const r = await window.storage.get(KEY);
+      if(r && r.value && apply(JSON.parse(r.value))) return;
+    }
+  }catch(e){}
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw && apply(JSON.parse(raw))) return;
+  }catch(e){}
+  state.items = SEED.map(([sec,text])=>({ id:uid(), sec, text }));
+}
+
+/* ── 조회 ── */
+const day = k => (state.log[k] = state.log[k] || {});
+const isOn = (k,id) => !!(state.log[k] && state.log[k][id]);
+const inSec = s => state.items.filter(it=>it.sec===s);
+function ratio(k){
+  if(!state.items.length) return 0;
+  const n = state.items.filter(it=>isOn(k,it.id)).length;
+  return n/state.items.length;
+}
+function nowSec(){
+  const h = new Date().getHours();
+  if(h<9) return 'am';
+  if(h<12) return 'fn';
+  if(h<18) return 'an';
+  return 'pm';
+}
+
+/* ── 그리기 ── */
+function drawHead(){
+  const d = fromKey(view), wd = '일월화수목금토'[d.getDay()];
+  const isToday = view===todayKey();
+  document.getElementById('dstr').innerHTML =
+    `${view.replace(/-/g,'.')} ${wd}` + (isToday ? ' <b>· 오늘</b>' : '');
+  document.getElementById('dtitle').textContent = isToday ? '데일리 루틴' : '지난 기록';
+  document.getElementById('today').classList.toggle('on', isToday);
+  document.getElementById('next').disabled = false;
+
+  const done = state.items.filter(it=>isOn(view,it.id)).length;
+  const tot = state.items.length;
+  document.getElementById('pbar').style.width = tot ? (done/tot*100)+'%' : '0%';
+  const c = document.getElementById('pcnt');
+  c.textContent = `${done} / ${tot}`;
+  c.classList.toggle('full', tot>0 && done===tot);
+}
+
+function drawStrip(){
+  const t = todayKey();
+  let html = '';
+  for(let i=13;i>=0;i--){
+    const k = shift(t,-i);
+    const r = ratio(k);
+    const h = r>0 ? Math.max(3, Math.round(r*32)) : 0;
+    html += `<div class="day ${k===view?'sel':''} ${k===t?'today':''}" data-d="${k}">
+      <span class="col"><i style="height:${h}px"></i></span>
+      <span class="num">${Number(k.slice(8))}</span>
+    </div>`;
+  }
+  document.getElementById('strip').innerHTML = html;
+}
+
+function drawList(){
+  const cur = nowSec(), isToday = view===todayKey();
+  document.getElementById('list').innerHTML = SECS.map(s=>{
+    const its = inSec(s.id);
+    const done = its.filter(it=>isOn(view,it.id)).length;
+    let body;
+    if(editing){
+      body = its.map(it=>`<div class="erow" data-id="${it.id}">
+          <input value="${esc(it.text)}" data-edit="${it.id}" placeholder="항목 이름">
+          <button class="icon" data-move="${it.id}" title="다음 시간대로">&darr;</button>
+          <button class="icon del" data-del="${it.id}" title="삭제">&times;</button>
+        </div>`).join('')
+        + `<button class="add" data-add="${s.id}">＋ 항목 추가</button>`;
+    }else if(!its.length){
+      body = `<div class="empty">항목이 없습니다 — 위 ‘항목 편집’에서 추가하세요</div>`;
+    }else{
+      body = its.map(it=>`<div class="item ${isOn(view,it.id)?'on':''}" data-id="${it.id}">
+          <div class="row">
+            <span class="box"><svg viewBox="0 0 22 22"><path d="M5.5 11.5l3.8 3.8L16.5 8" fill="none" stroke="#F7F8F5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="txt">${esc(it.text)}</span>
+          </div>
+        </div>`).join('');
+    }
+    return `<section class="${isToday && s.id===cur ? 'now':''}">
+      <div class="s-head">
+        <span class="s-code">${s.code}</span>
+        <span class="s-name">${s.name}</span>
+        <span class="s-cnt ${its.length && done===its.length?'full':''}">${done} / ${its.length}</span>
+      </div>${body}</section>`;
+  }).join('');
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function render(){ drawHead(); drawStrip(); drawList(); }
+
+/* ── 조작 ── */
+document.getElementById('prev').onclick = ()=>{ view = shift(view,-1); render(); };
+document.getElementById('next').onclick = ()=>{ view = shift(view, 1); render(); };
+document.getElementById('today').onclick = ()=>{ view = todayKey(); render(); };
+document.getElementById('edit').onclick = e=>{
+  editing = !editing;
+  e.target.textContent = editing ? '편집 끝내기' : '항목 편집';
+  e.target.classList.toggle('on', editing);
+  drawList();
+};
+
+document.getElementById('strip').addEventListener('click', e=>{
+  const d = e.target.closest('[data-d]');
+  if(!d) return;
+  view = d.dataset.d; render();
+});
+
+const list = document.getElementById('list');
+list.addEventListener('click', e=>{
+  const add = e.target.closest('[data-add]');
+  if(add){
+    state.items.push({ id:uid(), sec:add.dataset.add, text:'' });
+    save(); drawList();
+    const ins = list.querySelectorAll('[data-edit]');
+    if(ins.length) ins[ins.length-1].focus();
+    return;
+  }
+  const del = e.target.closest('[data-del]');
+  if(del){
+    state.items = state.items.filter(it=>it.id!==del.dataset.del);
+    save(); render(); return;
+  }
+  const mv = e.target.closest('[data-move]');
+  if(mv){
+    const it = state.items.find(x=>x.id===mv.dataset.move);
+    const i = SECS.findIndex(s=>s.id===it.sec);
+    it.sec = SECS[(i+1)%SECS.length].id;
+    save(); drawList(); return;
+  }
+  if(editing) return;
+  const row = e.target.closest('.row');
+  if(!row) return;
+  const id = row.closest('.item').dataset.id, d = day(view);
+  if(d[id]) delete d[id]; else d[id] = true;
+  save(); render();
+});
+
+list.addEventListener('input', e=>{
+  const inp = e.target.closest('[data-edit]');
+  if(!inp) return;
+  const it = state.items.find(x=>x.id===inp.dataset.edit);
+  if(it){ it.text = inp.value; save(); }
+});
+
+/* 날짜가 넘어가면 자동으로 오늘로 */
+setInterval(()=>{
+  const t = todayKey();
+  if(view !== t && document.visibilityState === 'visible'){
+    const bar = document.getElementById('today');
+    if(bar.classList.contains('on')){ view = t; render(); }
+  }
+}, 60000);
+
+(async ()=>{ await load(); render(); })();
+</script>
